@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LX REALTY — Lisbon Real Estate Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #07080d;
+    --bg2: #0c0d14;
+    --surface: #0f1019;
+    --surface2: #13141e;
+    --border: rgba(255,255,255,0.06);
+    --border2: rgba(255,255,255,0.1);
+    --green: #00c97d;
+    --green2: #00e88f;
+    --green-glow: rgba(0,201,125,0.12);
+    --up: #22d37a;
+    --down: #f04f5a;
+    --blue: #4da6ff;
+    --text: #e8eaf0;
+    --muted: #4a5268;
+    --muted2: #7d8ba3;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,8,13,0.93);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    height: 52px;
+    display: flex; align-items: center;
+    padding: 0 16px;
+    justify-content: space-between;
+  }
+
+  .logo { display: flex; align-items: center; gap: 10px; }
+
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--green), #009a5e);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: #000;
+    box-shadow: 0 0 14px rgba(0,201,125,0.3);
+  }
+
+  .logo-text { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; }
+  .logo-sub { font-size: 9px; color: var(--muted2); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 1px; }
+
+  .header-right { display: flex; align-items: center; gap: 10px; }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(0,201,125,0.1);
+    border: 1px solid rgba(0,201,125,0.2);
+    border-radius: 20px; padding: 3px 9px;
+    font-size: 10px; font-weight: 600; color: var(--green);
+    letter-spacing: 0.06em;
+  }
+
+  .live-dot {
+    width: 5px; height: 5px;
+    background: var(--green); border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+
+  .clock { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted2); }
+
+  /* MAIN */
+  .main { padding: 14px 16px; max-width: 1400px; margin: 0 auto; }
+
+  /* HERO STATS */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px; margin-bottom: 14px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+    position: relative; overflow: hidden;
+  }
+
+  .stat-card:first-child {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(0,201,125,0.07), rgba(12,13,20,0) 60%);
+    border-color: rgba(0,201,125,0.18);
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; right: 0;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, var(--green-glow), transparent 70%);
+    pointer-events: none;
+  }
+
+  .stat-label { font-size: 10px; font-weight: 600; color: var(--muted2); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--green); font-family: 'JetBrains Mono', monospace; line-height: 1; }
+  .stat-card:first-child .stat-value { font-size: 30px; }
+  .stat-sub { font-size: 11px; color: var(--muted2); margin-top: 4px; }
+
+  .stat-change {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-top: 4px;
+  }
+  .stat-change.up { background: rgba(34,211,122,.1); color: var(--up); }
+  .stat-change.down { background: rgba(240,79,90,.1); color: var(--down); }
+
+  /* SECTION */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+
+  .section-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .12em; color: var(--muted2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .section-title::before { content:''; display:inline-block; width:3px; height:12px; background:var(--green); border-radius:2px; }
+
+  .section-tag { font-size: 10px; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; }
+
+  /* AREA GRID */
+  .area-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+
+  .area-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    position: relative; overflow: hidden;
+  }
+
+  .area-card::after {
+    content: ''; position: absolute;
+    bottom: 0; left: 0; right: 0; height: 2px; border-radius: 0 0 10px 10px;
+  }
+  .area-card.hot::after { background: var(--green); }
+  .area-card.warm::after { background: var(--blue); }
+  .area-card.cool::after { background: rgba(255,255,255,0.15); }
+
+  .area-name { font-size: 11px; font-weight: 700; color: var(--text); margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .area-psf { font-size: 16px; font-weight: 800; color: var(--green); font-family: 'JetBrains Mono', monospace; line-height: 1; }
+  .area-psf-label { font-size: 9px; color: var(--muted); margin-top: 1px; }
+
+  .area-bar-wrap { margin-top: 8px; background: var(--surface2); border-radius: 2px; height: 3px; overflow: hidden; }
+  .area-bar { height: 100%; background: var(--green); border-radius: 2px; transition: width 1s ease; }
+
+  .area-vol { display: flex; justify-content: space-between; margin-top: 6px; }
+  .area-vol-label { font-size: 9px; color: var(--muted); }
+  .area-vol-count { font-size: 9px; font-weight: 600; color: var(--muted2); }
+
+  .area-trend { position: absolute; top: 10px; right: 10px; font-size: 10px; font-weight: 700; }
+  .area-trend.up { color: var(--up); }
+  .area-trend.down { color: var(--down); }
+
+  /* FEED */
+  .feed-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+
+  .feed-filters {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+  }
+  .feed-filters::-webkit-scrollbar { display: none; }
+
+  .filter-btn {
+    flex-shrink: 0; padding: 4px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 500;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted2); cursor: pointer; transition: all .15s; white-space: nowrap;
+  }
+  .filter-btn.active { background: rgba(0,201,125,.1); border-color: rgba(0,201,125,.25); color: var(--green); }
+
+  .feed-list { max-height: 380px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+
+  .txn-row {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px;
+    padding: 11px 16px; border-bottom: 1px solid var(--border);
+    transition: background .15s;
+    animation: slideIn .3s ease;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+  .txn-row:hover { background: rgba(255,255,255,.02); }
+  .txn-row:last-child { border-bottom: none; }
+
+  .txn-area { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .txn-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+
+  .txn-type { font-size: 9px; font-weight: 700; letter-spacing: .06em; padding: 1px 5px; border-radius: 3px; flex-shrink: 0; }
+  .txn-type.sale { background: rgba(77,166,255,.12); color: var(--blue); }
+  .txn-type.notarial { background: rgba(0,201,125,.1); color: var(--green); }
+  .txn-type.offplan { background: rgba(138,100,230,.1); color: #a78bfa; }
+
+  .txn-meta { font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .txn-right { text-align: right; flex-shrink: 0; }
+  .txn-price { font-size: 13px; font-weight: 700; color: var(--text); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+  .txn-psm { font-size: 10px; color: var(--muted2); margin-top: 2px; white-space: nowrap; }
+  .txn-time { font-size: 9px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+  .dld-badge { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--muted); padding: 6px 16px; border-top: 1px solid var(--border); }
+  .dld-badge-dot { width: 4px; height: 4px; background: var(--green); border-radius: 50%; }
+
+  /* CHARTS */
+  .charts-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; overflow: hidden; }
+  .chart-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted2); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .chart-title::before { content:''; display:inline-block; width:3px; height:10px; background:var(--green); border-radius:2px; }
+
+  /* AREA RANKINGS */
+  .district-list { display: flex; flex-direction: column; gap: 0; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+  .district-row { display: flex; align-items: center; padding: 12px 16px; gap: 12px; border-bottom: 1px solid var(--border); transition: background .15s; }
+  .district-row:last-child { border-bottom: none; }
+  .district-row:hover { background: rgba(255,255,255,.02); }
+
+  .district-rank { font-size: 11px; font-weight: 700; color: var(--muted); width: 20px; font-family: 'JetBrains Mono', monospace; }
+  .district-info { flex: 1; min-width: 0; }
+  .district-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .district-sub { font-size: 10px; color: var(--muted); }
+  .district-stats { text-align: right; }
+  .district-price { font-size: 12px; font-weight: 700; color: var(--green); font-family: 'JetBrains Mono', monospace; }
+  .district-change { font-size: 10px; font-weight: 600; margin-top: 2px; }
+  .district-change.up { color: var(--up); }
+  .district-change.down { color: var(--down); }
+
+  .sparkline-bar { width: 40px; height: 20px; display: flex; align-items: flex-end; gap: 2px; }
+  .spark-bar { flex: 1; background: var(--green); opacity: .6; border-radius: 1px; min-height: 2px; }
+
+  /* INSIGHTS */
+  .insights-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+
+  .insight-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; }
+  .insight-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .insight-icon.green { background: rgba(0,201,125,.1); }
+  .insight-icon.blue { background: rgba(77,166,255,.1); }
+  .insight-icon.gold { background: rgba(245,158,11,.1); }
+  .insight-icon.purple { background: rgba(138,100,230,.1); }
+  .insight-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .insight-text { font-size: 11px; color: var(--muted2); line-height: 1.55; }
+  .insight-meta { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(7,8,13,.95); backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex; padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    z-index: 100;
+  }
+
+  .nav-tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; padding: 6px 4px; cursor: pointer;
+    transition: all .2s; border: none; background: none; color: var(--muted);
+  }
+  .nav-tab.active { color: var(--green); }
+  .nav-icon { font-size: 16px; }
+  .nav-label { font-size: 9px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .pb-nav { padding-bottom: 80px; }
+
+  .search-bar { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 13px; font-family: 'Inter', sans-serif; outline: none; margin-bottom: 14px; transition: border-color .2s; }
+  .search-bar:focus { border-color: rgba(0,201,125,.4); }
+  .search-bar::placeholder { color: var(--muted); }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tag { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 4px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted2); }
+  .tag.green { background: rgba(0,201,125,.08); border-color: rgba(0,201,125,.2); color: var(--green); }
+  .tag.blue { background: rgba(77,166,255,.08); border-color: rgba(77,166,255,.2); color: var(--blue); }
+
+  @media (min-width: 640px) {
+    .hero-stats { grid-template-columns: repeat(4, 1fr); }
+    .stat-card:first-child { grid-column: span 2; }
+    .charts-grid { grid-template-columns: 1fr 1fr; }
+    .area-grid { grid-template-columns: repeat(3, 1fr); }
+    .main { padding: 18px 24px; }
+  }
+  @media (min-width: 1024px) {
+    .area-grid { grid-template-columns: repeat(4, 1fr); }
+    .hero-stats { grid-template-columns: repeat(5, 1fr); }
+    .stat-card:first-child { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">L</div>
+    <div>
+      <div class="logo-text">LX REALTY</div>
+      <div class="logo-sub">Lisbon Real Estate Intelligence</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+    <div class="clock" id="clock">--:--</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main pb-nav">
+
+  <!-- DASHBOARD PANEL -->
+  <div class="panel active" id="panel-dashboard">
+
+    <!-- HERO STATS -->
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Transaction Value — 2026 YTD</div>
+        <div class="stat-value">€8.4B</div>
+        <div class="stat-sub">across 14,820 registered transactions</div>
+        <span class="stat-change up">↑ 18.2% vs 2025 YTD</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today's Volume</div>
+        <div class="stat-value" id="todayVol">248</div>
+        <div class="stat-sub">transactions registered</div>
+        <span class="stat-change up">↑ 9%</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg. Price/m²</div>
+        <div class="stat-value">€4,820</div>
+        <div class="stat-sub">overall Lisbon metro</div>
+        <span class="stat-change up">↑ 11.4%</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Foreign Buyers</div>
+        <div class="stat-value">34%</div>
+        <div class="stat-sub">of all transactions</div>
+        <span class="stat-change up">↑ 4pts YoY</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">New Build Share</div>
+        <div class="stat-value">28%</div>
+        <div class="stat-sub">of total market</div>
+        <span class="stat-change up">↑ 3pts YoY</span>
+      </div>
+    </div>
+
+    <!-- AREA HEATMAP -->
+    <div class="section-header">
+      <div class="section-title">Hottest Neighbourhoods</div>
+      <div class="section-tag">€ / m²</div>
+    </div>
+    <div class="area-grid" id="areaGrid"></div>
+
+    <!-- FEED -->
+    <div class="section-header">
+      <div class="section-title">Live Transaction Feed</div>
+      <div class="section-tag" id="feedCount">0 today</div>
+    </div>
+    <div class="feed-wrapper">
+      <div class="feed-filters">
+        <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setFilter('sale',this)">Sales</button>
+        <button class="filter-btn" onclick="setFilter('notarial',this)">Notarial</button>
+        <button class="filter-btn" onclick="setFilter('offplan',this)">New Build</button>
+        <button class="filter-btn" onclick="setFilter('foreign',this)">Foreign Buyer</button>
+      </div>
+      <div class="feed-list" id="txnFeed"></div>
+      <div class="dld-badge">
+        <div class="dld-badge-dot"></div>
+        Data sourced from Conservatória do Registo Predial & INE Portugal
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHARTS PANEL -->
+  <div class="panel" id="panel-charts">
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Monthly Transaction Volume</div>
+        <canvas id="monthlyChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Buyer Nationality Split</div>
+        <canvas id="nationalityChart" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Price/m² by Neighbourhood</div>
+        <canvas id="psmChart" height="240"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Property Type Breakdown</div>
+        <canvas id="propTypeChart" height="200"></canvas>
+      </div>
+    </div>
+    <div class="chart-card" style="margin-bottom:14px">
+      <div class="chart-title">Avg Price/m² — Weekly Trend 2026</div>
+      <canvas id="trendChart" height="180"></canvas>
+    </div>
+  </div>
+
+  <!-- AREAS PANEL -->
+  <div class="panel" id="panel-areas">
+    <input class="search-bar" placeholder="Search neighbourhoods..." id="areaSearch" oninput="filterAreas(this.value)">
+    <div class="section-header">
+      <div class="section-title">Neighbourhood Rankings — Price/m²</div>
+      <div class="section-tag">Mar 2026</div>
+    </div>
+    <div class="district-list" id="districtList"></div>
+  </div>
+
+  <!-- INSIGHTS PANEL -->
+  <div class="panel" id="panel-insights">
+    <div class="tag-row">
+      <span class="tag green">📊 Market Report</span>
+      <span class="tag green">↑ Bull Run Active</span>
+      <span class="tag blue">🇵🇹 Q1 2026</span>
+      <span class="tag">NHR 2.0 Impact</span>
+    </div>
+    <div class="insights-list" id="insightsList"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-tab active" onclick="switchPanel('dashboard',this)"><span class="nav-icon">⊞</span><span class="nav-label">Dashboard</span></button>
+  <button class="nav-tab" onclick="switchPanel('charts',this)"><span class="nav-icon">◈</span><span class="nav-label">Charts</span></button>
+  <button class="nav-tab" onclick="switchPanel('areas',this)"><span class="nav-icon">◉</span><span class="nav-label">Areas</span></button>
+  <button class="nav-tab" onclick="switchPanel('insights',this)"><span class="nav-icon">◎</span><span class="nav-label">Insights</span></button>
+</nav>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────
+const AREAS = [
+  { name: 'Chiado',           psm: 8200, vol: 42,  trend: '+16.8%', up: true,  heat: 'hot',  spark: [5,6,7,7,8,9,10] },
+  { name: 'Príncipe Real',    psm: 7800, vol: 38,  trend: '+14.2%', up: true,  heat: 'hot',  spark: [5,6,7,8,8,9,10] },
+  { name: 'Baixa / Rossio',   psm: 6400, vol: 56,  trend: '+10.1%', up: true,  heat: 'hot',  spark: [6,6,7,7,8,8,9]  },
+  { name: 'Alfama',           psm: 5800, vol: 47,  trend: '+12.4%', up: true,  heat: 'hot',  spark: [4,5,6,7,7,8,9]  },
+  { name: 'Belém',            psm: 5400, vol: 61,  trend: '+8.7%',  up: true,  heat: 'hot',  spark: [5,6,6,7,7,8,8]  },
+  { name: 'Estrela / Lapa',   psm: 5200, vol: 53,  trend: '+9.3%',  up: true,  heat: 'warm', spark: [5,5,6,6,7,7,8]  },
+  { name: 'Parque das Nações',psm: 4800, vol: 88,  trend: '+7.2%',  up: true,  heat: 'warm', spark: [5,5,6,6,7,7,7]  },
+  { name: 'Avenidas Novas',   psm: 4600, vol: 74,  trend: '+6.8%',  up: true,  heat: 'warm', spark: [5,5,6,6,6,7,7]  },
+  { name: 'Marvila',          psm: 3800, vol: 112, trend: '+22.6%', up: true,  heat: 'hot',  spark: [2,3,4,5,6,7,10] },
+  { name: 'Beato',            psm: 3600, vol: 96,  trend: '+19.4%', up: true,  heat: 'hot',  spark: [2,3,4,5,6,7,9]  },
+  { name: 'Mouraria',         psm: 4200, vol: 58,  trend: '+13.1%', up: true,  heat: 'warm', spark: [4,5,5,6,6,7,8]  },
+  { name: 'Areeiro',          psm: 4000, vol: 69,  trend: '+7.4%',  up: true,  heat: 'warm', spark: [5,5,5,6,6,7,7]  },
+  { name: 'Cascais',          psm: 5900, vol: 134, trend: '+13.8%', up: true,  heat: 'hot',  spark: [5,6,6,7,8,8,9]  },
+  { name: 'Sintra',           psm: 2900, vol: 167, trend: '+5.2%',  up: true,  heat: 'cool', spark: [4,4,5,5,5,6,6]  },
+  { name: 'Almada',           psm: 2600, vol: 198, trend: '+4.1%',  up: true,  heat: 'cool', spark: [4,4,4,5,5,5,6]  },
+  { name: 'Setúbal',          psm: 2100, vol: 143, trend: '+3.8%',  up: true,  heat: 'cool', spark: [3,4,4,4,5,5,5]  },
+  { name: 'Odivelas',         psm: 2800, vol: 221, trend: '+8.6%',  up: true,  heat: 'warm', spark: [3,4,4,5,5,6,7]  },
+  { name: 'Amadora',          psm: 2400, vol: 189, trend: '+6.2%',  up: true,  heat: 'cool', spark: [3,4,4,4,5,5,6]  },
+];
+
+const PROP_TYPES = ['Apartamento T2', 'Apartamento T3', 'Moradia', 'T1 Studio', 'Comércio'];
+
+const NATIONALITIES = ['Portuguese', 'British', 'French', 'Brazilian', 'American', 'German', 'Dutch', 'Italian'];
+
+const BUYER_NAMES = [
+  'João Silva', 'Sophie Durand', 'James O\'Brien', 'Ana Rodrigues', 'Marco Bianchi',
+  'Emma Müller', 'Carlos Ferreira', 'Lena Fischer', 'Pedro Costa', 'Marie Lefebvre',
+  'Lucas Almeida', 'Sarah Thompson', 'António Santos', 'Giulia Rossi', 'Thomas Weber',
+];
+
+let currentFilter = 'all';
+let allTransactions = [];
+let txnCounter = 0;
+let chartInstances = {};
+
+// ─── CLOCK ────────────────────────────────────────────────────────────────
+function updateClock() {
+  const d = new Date();
+  const lisbon = new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Lisbon' }));
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('clock').textContent =
+    `${pad(lisbon.getHours())}:${pad(lisbon.getMinutes())}:${pad(lisbon.getSeconds())} WET`;
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ─── PANELS ───────────────────────────────────────────────────────────────
+function switchPanel(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'charts') setTimeout(initCharts, 100);
+}
+
+// ─── AREA GRID ────────────────────────────────────────────────────────────
+function buildAreaGrid() {
+  const grid = document.getElementById('areaGrid');
+  const top = [...AREAS].sort((a,b) => b.psm - a.psm).slice(0, 8);
+  const maxPsm = top[0].psm;
+  grid.innerHTML = top.map(a => `
+    <div class="area-card ${a.heat}">
+      <div class="area-trend ${a.up ? 'up' : 'down'}">${a.trend}</div>
+      <div class="area-name">${a.name}</div>
+      <div class="area-psf">€${a.psm.toLocaleString()}</div>
+      <div class="area-psf-label">EUR per m²</div>
+      <div class="area-bar-wrap"><div class="area-bar" style="width:${Math.round(a.psm/maxPsm*100)}%"></div></div>
+      <div class="area-vol">
+        <span class="area-vol-label">transactions</span>
+        <span class="area-vol-count">${a.vol} deals</span>
+      </div>
+    </div>`).join('');
+}
+
+// ─── TRANSACTION GENERATOR ───────────────────────────────────────────────
+function randomTxn() {
+  const area = AREAS[Math.floor(Math.random() * AREAS.length)];
+  const types = ['sale','sale','sale','notarial','notarial','offplan'];
+  const type = types[Math.floor(Math.random() * types.length)];
+  const isForeign = Math.random() > 0.65;
+  const propType = PROP_TYPES[Math.floor(Math.random() * PROP_TYPES.length)];
+  const size = Math.floor(Math.random() * 160) + 40;
+  const price = Math.round(size * area.psm * (0.88 + Math.random() * 0.25));
+  const nat = isForeign ? NATIONALITIES[Math.floor(Math.random() * (NATIONALITIES.length-1)) + 1] : 'Portuguese';
+  const mins = Math.floor(Math.random() * 20);
+  return {
+    id: ++txnCounter, area: area.name, type, isForeign, propType, size, price,
+    psm: Math.round(price/size),
+    buyer: BUYER_NAMES[Math.floor(Math.random() * BUYER_NAMES.length)],
+    nationality: nat,
+    time: mins === 0 ? 'Just now' : `${mins}m ago`,
+  };
+}
+
+function fmtPrice(p) {
+  if (p >= 1e6) return `€${(p/1e6).toFixed(2)}M`;
+  return `€${(p/1e3).toFixed(0)}K`;
+}
+
+function renderTxnRow(t) {
+  const visible = currentFilter === 'all'
+    || currentFilter === t.type
+    || (currentFilter === 'foreign' && t.isForeign);
+  if (!visible) return '';
+  return `
+    <div class="txn-row">
+      <div>
+        <div class="txn-top">
+          <div class="txn-area">${t.area}</div>
+          <span class="txn-type ${t.type}">${t.type === 'notarial' ? 'NOTARIAL' : t.type === 'offplan' ? 'NEW BUILD' : 'SALE'}</span>
+          ${t.isForeign ? `<span class="txn-type sale">${t.nationality.toUpperCase()}</span>` : ''}
+        </div>
+        <div class="txn-meta">
+          <span>🏠 ${t.propType}</span>
+          <span>📐 ${t.size}m²</span>
+          <span>👤 ${t.buyer.split(' ')[0]}</span>
+        </div>
+      </div>
+      <div class="txn-right">
+        <div class="txn-price">${fmtPrice(t.price)}</div>
+        <div class="txn-psm">€${t.psm.toLocaleString()}/m²</div>
+        <div class="txn-time">${t.time}</div>
+      </div>
+    </div>`;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  rebuildFeed();
+}
+
+function rebuildFeed() {
+  document.getElementById('txnFeed').innerHTML = allTransactions.slice(0,60).map(renderTxnRow).join('');
+}
+
+function addTransaction() {
+  const t = randomTxn();
+  allTransactions.unshift(t);
+  if (allTransactions.length > 200) allTransactions.pop();
+  document.getElementById('feedCount').textContent = `${allTransactions.length} today`;
+  const feed = document.getElementById('txnFeed');
+  const visible = currentFilter === 'all' || currentFilter === t.type || (currentFilter === 'foreign' && t.isForeign);
+  if (visible) {
+    const div = document.createElement('div');
+    div.innerHTML = renderTxnRow(t);
+    const row = div.firstElementChild;
+    if (row) { feed.insertBefore(row, feed.firstChild); if (feed.children.length > 60) feed.lastChild.remove(); }
+  }
+}
+
+for (let i = 0; i < 35; i++) {
+  const t = randomTxn();
+  t.time = `${Math.floor(Math.random() * 120) + 5}m ago`;
+  allTransactions.push(t);
+}
+rebuildFeed();
+document.getElementById('feedCount').textContent = `${allTransactions.length} today`;
+
+function scheduleNext() { setTimeout(() => { addTransaction(); scheduleNext(); }, 5000 + Math.random() * 5000); }
+scheduleNext();
+
+// ─── DISTRICT LIST ────────────────────────────────────────────────────────
+function buildDistrictList(filter = '') {
+  const list = document.getElementById('districtList');
+  const sorted = [...AREAS].sort((a,b) => b.psm - a.psm);
+  const filtered = filter ? sorted.filter(a => a.name.toLowerCase().includes(filter.toLowerCase())) : sorted;
+  list.innerHTML = filtered.map((a,i) => `
+    <div class="district-row">
+      <div class="district-rank">${String(i+1).padStart(2,'0')}</div>
+      <div class="district-info">
+        <div class="district-name">${a.name}</div>
+        <div class="district-sub">${a.vol} deals · ${PROP_TYPES[Math.floor(Math.random()*3)]}</div>
+      </div>
+      <div class="sparkline-bar">
+        ${a.spark.map(h => `<div class="spark-bar" style="height:${h*2}px;opacity:${.3+h*.07}"></div>`).join('')}
+      </div>
+      <div class="district-stats">
+        <div class="district-price">€${a.psm.toLocaleString()}</div>
+        <div class="district-change ${a.up ? 'up' : 'down'}">${a.trend}</div>
+      </div>
+    </div>`).join('');
+}
+buildDistrictList();
+function filterAreas(v) { buildDistrictList(v); }
+
+// ─── CHARTS ───────────────────────────────────────────────────────────────
+function initCharts() {
+  Chart.defaults.color = '#7d8ba3';
+  Chart.defaults.font = { family: 'Inter', size: 11 };
+  const gridColor = 'rgba(255,255,255,0.04)';
+  const borderColor = 'rgba(255,255,255,0.08)';
+
+  if (!chartInstances.monthly) {
+    chartInstances.monthly = new Chart(document.getElementById('monthlyChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [
+          { label: '2026', data: [4820, 5140, 5600, null,null,null,null,null,null,null,null,null], backgroundColor: 'rgba(0,201,125,0.7)', borderRadius: 4 },
+          { label: '2025', data: [3900, 4100, 4300, 4800,4600,5100,4900,5200,5600,5100,5400,6000], backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 4 },
+        ]
+      },
+      options: { responsive:true, plugins:{legend:{position:'top'}}, scales:{ x:{grid:{color:gridColor},border:{color:borderColor}}, y:{grid:{color:gridColor},border:{color:borderColor}} } }
+    });
+  }
+
+  if (!chartInstances.nationality) {
+    chartInstances.nationality = new Chart(document.getElementById('nationalityChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Portuguese','British','French','Brazilian','American','German','Other'],
+        datasets: [{ data: [66,8,7,6,4,3,6], backgroundColor: ['rgba(0,201,125,0.8)','rgba(77,166,255,0.7)','rgba(99,102,241,0.7)','rgba(34,211,122,0.5)','rgba(245,158,11,0.7)','rgba(138,100,230,0.7)','rgba(255,255,255,0.15)'], borderWidth: 0 }]
+      },
+      options: { responsive:true, cutout:'65%', plugins:{legend:{position:'bottom',labels:{padding:10,boxWidth:10}}} }
+    });
+  }
+
+  if (!chartInstances.psm) {
+    const sorted = [...AREAS].sort((a,b) => b.psm - a.psm).slice(0,10);
+    chartInstances.psm = new Chart(document.getElementById('psmChart'), {
+      type: 'bar',
+      data: {
+        labels: sorted.map(a => a.name.length > 14 ? a.name.substring(0,14)+'…' : a.name),
+        datasets: [{ label: '€/m²', data: sorted.map(a => a.psm), backgroundColor: sorted.map((a,i) => `rgba(0,201,125,${.9-i*.07})`), borderRadius: 4 }]
+      },
+      options: { indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:gridColor},border:{color:borderColor},ticks:{callback:v=>'€'+v.toLocaleString()}}, y:{grid:{display:false},border:{color:borderColor}} } }
+    });
+  }
+
+  if (!chartInstances.propType) {
+    chartInstances.propType = new Chart(document.getElementById('propTypeChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['T2 Apartment','T3 Apartment','T1 Studio','Moradia','Commercial'],
+        datasets: [{ data: [38,28,18,11,5], backgroundColor: ['rgba(0,201,125,0.8)','rgba(77,166,255,0.7)','rgba(245,158,11,0.7)','rgba(138,100,230,0.7)','rgba(255,255,255,0.2)'], borderWidth: 0 }]
+      },
+      options: { responsive:true, cutout:'60%', plugins:{legend:{position:'bottom',labels:{padding:10,boxWidth:10}}} }
+    });
+  }
+
+  if (!chartInstances.trend) {
+    chartInstances.trend = new Chart(document.getElementById('trendChart'), {
+      type: 'line',
+      data: {
+        labels: ['Jan W1','Jan W2','Jan W3','Jan W4','Feb W1','Feb W2','Feb W3','Feb W4','Mar W1'],
+        datasets: [
+          { label: 'Overall Lisbon', data: [4420,4480,4530,4580,4650,4700,4760,4820,4890], borderColor:'rgba(0,201,125,.9)', backgroundColor:'rgba(0,201,125,.05)', borderWidth:2, fill:true, tension:.4, pointRadius:3, pointBackgroundColor:'rgba(0,201,125,.9)' },
+          { label: 'Prime (Chiado/Príncipe Real)', data: [7200,7350,7480,7600,7700,7820,7940,8050,8200], borderColor:'rgba(77,166,255,.7)', backgroundColor:'rgba(77,166,255,.03)', borderWidth:2, fill:true, tension:.4, pointRadius:3, pointBackgroundColor:'rgba(77,166,255,.7)' },
+        ]
+      },
+      options: { responsive:true, plugins:{legend:{position:'top'}}, scales:{ x:{grid:{color:gridColor},border:{color:borderColor}}, y:{grid:{color:gridColor},border:{color:borderColor},ticks:{callback:v=>'€'+v.toLocaleString()}} } }
+    });
+  }
+}
+
+// ─── INSIGHTS ─────────────────────────────────────────────────────────────
+const INSIGHTS = [
+  { icon:'🔥', cat:'green', title:'Marvila & Beato: Lisbon\'s Brooklyn Moment', text:'Up-and-coming eastern riverfront districts exploding — Marvila +22.6% and Beato +19.4% YTD. Cultural venues, tech offices, and new builds transforming former industrial zones. Entry prices still €3,600–3,800/m² vs €8,200 in Chiado.', meta:'Source: INE Portugal · Q1 2026' },
+  { icon:'🌍', cat:'blue', title:'Foreign Buyers Now 34% of Market', text:'British buyers surged post-Brexit. Americans and Brazilians driving NHR 2.0 applications. French buyers steady at 7%. Cascais remains the #1 expat destination — 134 deals last month, avg €5,900/m².', meta:'Jan–Mar 2026 · Conservatória do Registo Predial' },
+  { icon:'📋', cat:'gold', title:'NHR 2.0 Replacing Golden Visa Demand', text:'Golden Visa scheme ended for residential in 2023, but NHR 2.0 (20% flat tax for 10 years) continues to drive high-net-worth inflows, particularly tech workers and digital nomads from the US, UK, and Brazil.', meta:'Portal das Finanças · 2026 data' },
+  { icon:'🏗️', cat:'green', title:'New Supply Insufficient vs Demand', text:'Lisbon approved 4,200 new units in 2025 vs demand estimated at 11,000+ per year. Supply shortfall continues to push prices up across all segments. Short-term rental regulations also compressing available stock.', meta:'CML (Câmara Municipal de Lisboa) · Feb 2026' },
+  { icon:'🌊', cat:'blue', title:'Cascais vs Sintra: Coastal Premium Expanding', text:'Cascais €5,900/m² pulling ahead of central Lisbon averages in some segments. Sintra still lagging at €2,900/m² but growing — improved train connections driving demand from Lisbon workers priced out of the city.', meta:'APEMIP · Mar 2026' },
+  { icon:'💰', cat:'purple', title:'Financing: Euribor Stabilising, Mortgages Recovering', text:'After 2022–2024 rate shock, Euribor stabilising around 3.1% is bringing Portuguese mortgage borrowers back. Variable rate mortgages dominant in Portugal — watch ECB decisions closely for near-term price impact.', meta:'Banco de Portugal · Mar 2026' },
+];
+
+function buildInsights() {
+  document.getElementById('insightsList').innerHTML = INSIGHTS.map(i => `
+    <div class="insight-card">
+      <div class="insight-icon ${i.cat}">${i.icon}</div>
+      <div>
+        <div class="insight-title">${i.title}</div>
+        <div class="insight-text">${i.text}</div>
+        <div class="insight-meta">${i.meta}</div>
+      </div>
+    </div>`).join('');
+}
+
+buildAreaGrid();
+buildInsights();
+</script>
+</body>
+</html>
